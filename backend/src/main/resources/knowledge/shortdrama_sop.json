@@ -1,0 +1,188 @@
+[
+  {
+    "doc_id": "sop_recharge_delay",
+    "category": "支付与充值",
+    "visibility": "PUBLIC",
+    "content": "【充值未到账处理规范】北美及欧洲区用户通过 Apple Pay、Google Play 或 Stripe 充值金币时，受渠道异步回调影响偶发 3-5 分钟延迟。若超过 15 分钟仍未到账，客服需先让用户提供订单号（order_no）与商店支付凭证截图，核对后台订单状态确认已扣款但未发币后，由运营在后台手动补发对应 balance_coin 金币，严禁未经核实直接口头承诺退款。"
+  },
+  {
+    "doc_id": "sop_subscription_cancel",
+    "category": "会员与订阅",
+    "visibility": "PUBLIC",
+    "content": "【订阅退订与赠送金币规则】用户取消周卡（WEEKLY）或月卡（MONTHLY）连续订阅后，系统立即将 unsubscription_status 置为已退订，当前计费周期结束后会员等级 vip_type 变更为 NONE。账户内已充值的正价金币（balance_coin）永久保留；但活动赠送金币（balance_bonus）若已消耗则不予退还，未消耗的赠送金币仅保留 7 天，逾期自动清零。"
+  },
+  {
+    "doc_id": "sop_refund_redline",
+    "category": "退款审核",
+    "visibility": "PUBLIC",
+    "content": "【高危退款审核红线】普通客服无权直接操作退款，所有退款请求均需提交待审批工单并转交后台 ADMIN 角色审批；单笔金额超过 50 美元的订单必须经过风控二次复核。执行退款时，系统仅扣减该笔订单对应的充值金币，若用户已部分消费导致余额不足，扣减后金币余额最低归零（Math.max(0)），严禁扣成负数。"
+  },
+  {
+    "doc_id": "sop_drama_pricing",
+    "category": "内容与定价",
+    "visibility": "PUBLIC",
+    "content": "【出海短剧上架与投放钩子规范】北美市场新剧上架时，前 3 集必须设为免费试看（is_free=1），第 4 集起设为付费解锁，单集定价控制在 30 至 50 金币区间。推广素材与正片黄金前 3 秒必须出现强反转或高冲突情绪钩子，以拉升首集完播率与第 4 集付费转化率。"
+  },
+  {
+    "doc_id": "sop_account_ban_appeal",
+    "category": "账号与风控",
+    "visibility": "PUBLIC",
+    "content": "【账号风控封禁与申诉流程】针对多设备批量刷注册赠送金币、或消费全部金币后高频恶意发起苹果渠道退款（Chargeback）的异常账号，风控系统将自动冻结登录权限。若用户发起解封申诉，需提供注册邮箱、设备型号及历史正常充值回执，由运营提交风控团队在 24 小时内完成复核。"
+  },
+  {
+    "doc_id": "sop_push_quiet_hours",
+    "category": "用户增长",
+    "visibility": "PUBLIC",
+    "content": "【每日签到推送免打扰规范】App 每日签到提醒与新剧更新推送任务，必须严格按照用户所在海外本地时区的晚间 19:00 至 21:00 窗口分批触发，严禁在用户当地凌晨 00:00 至 07:00 之间下发营销通知，避免引发高卸载率与商店差评。"
+  },
+  {
+    "doc_id": "err_codes_overview",
+    "category": "支付错误码",
+    "visibility": "PUBLIC",
+    "content": "【支付错误码总览清单】ShortDrama 平台目前共收录 5 个核心支付错误码：1. ERR_APPLE_21007（苹果内购沙盒收据误发生产环境，需后端自动降级重试沙盒验签）；2. ERR_APPLE_21002（苹果 receipt-data 损坏或截断，引导切 Wi-Fi 恢复购买）；3. ERR_STRIPE_402（Stripe 信用卡被发卡行拒绝/跨境限额或 3DS 失败，建议换卡或改用 Apple Pay/PayPal）；4. ERR_GP_ITEM_OWNED（Google Play 消耗型商品未完成 consumeAsync 核销，需重启 App 触发补单）；5. ERR_PAYPAL_10486（PayPal 首选资金来源扣款失败，重定向回 PayPal 换备用支付方式）。"
+  },
+  {
+    "doc_id": "err_apple_21007",
+    "category": "支付错误码",
+    "visibility": "PUBLIC",
+    "content": "【支付错误码 ERR_APPLE_21007 排查指南】苹果内购验签返回状态码 ERR_APPLE_21007 表示收据来自沙盒测试环境（Sandbox），但服务端误发到了苹果生产环境验签接口。处理方案：后端捕获 ERR_APPLE_21007 后必须自动降级重试苹果沙盒验签地址，切勿直接判定用户支付失败。"
+  },
+  {
+    "doc_id": "err_apple_21002",
+    "category": "支付错误码",
+    "visibility": "PUBLIC",
+    "content": "【支付错误码 ERR_APPLE_21002 排查指南】苹果内购验签返回 ERR_APPLE_21002 表示 receipt-data 字段格式损坏或 Base64 编码被截断，常见于弱网环境下客户端上传不完整或恶意抓包篡改收据。处理方案：引导用户切稳定 Wi-Fi 后点击「恢复购买（Restore Purchase）」重新上报收据，严禁人工直接补发金币。"
+  },
+  {
+    "doc_id": "err_stripe_402",
+    "category": "支付错误码",
+    "visibility": "PUBLIC",
+    "content": "【支付错误码 ERR_STRIPE_402 排查指南】Stripe 扣款返回 ERR_STRIPE_402 表示用户信用卡被发卡行拒绝（常见原因为跨境限额、余额不足或 3DS 验证未通过）。处理方案：提示用户更换支持海外美元结算的信用卡或改用 Apple Pay / PayPal，客服严禁向用户索要完整卡号与 CVV 安全码。"
+  },
+  {
+    "doc_id": "err_google_item_already_owned",
+    "category": "支付错误码",
+    "visibility": "PUBLIC",
+    "content": "【支付错误码 ERR_GP_ITEM_OWNED 排查指南】Google Play 支付报错 ERR_GP_ITEM_OWNED（ResponseCode=7）表示用户上次购买的消耗型金币商品尚未完成消费确认（consumeAsync），导致无法重复下单同一档位。处理方案：让用户重启 App 触发客户端补单消费队列，若 10 分钟后仍报错则由技术侧查 GPA 订单号手动核销。"
+  },
+  {
+    "doc_id": "err_paypal_10486",
+    "category": "支付错误码",
+    "visibility": "PUBLIC",
+    "content": "【支付错误码 ERR_PAYPAL_10486 排查指南】PayPal 网页结账返回 ERR_PAYPAL_10486 表示用户 PayPal 账户绑定的首选资金来源扣款失败（如银行卡过期或风控拦截）。处理方案：前端自动将用户重定向回 PayPal 收银台选择备用支付方式，客服需安抚用户此次失败不会产生重复扣款。"
+  },
+  {
+    "doc_id": "sop_rewarded_ads",
+    "category": "商业化广告",
+    "visibility": "PUBLIC",
+    "content": "【激励视频看广告领币规范】免费用户每日可通过观看激励视频广告（Rewarded Ad）领取活动赠送金币，每日上限 5 次，每次观看满 30 秒发放 15 赠送金币（balance_bonus）。若用户反馈看完广告未到账，需确认是否开启了系统广告拦截（AdBlocker）或 VPN 节点频繁切换导致回调丢失。"
+  },
+  {
+    "doc_id": "sop_checkin_rules",
+    "category": "用户增长",
+    "visibility": "PUBLIC",
+    "content": "【7 日连续签到奖励规则】用户按海外本地自然日连续签到可获阶梯赠送金币：第 1-3 天每日 10 币，第 4-6 天每日 20 币，第 7 天额外奖励 50 币。若中途断签，次日进度重置为第 1 天，暂不支持补签卡；所有签到奖励均为 balance_bonus，有效期 7 天。"
+  },
+  {
+    "doc_id": "sop_guest_account_migration",
+    "category": "账号与登录",
+    "visibility": "PUBLIC",
+    "content": "【游客账号绑定与换机找回规范】新用户首次打开 App 自动创建游客账号（Guest ID）。若用户卸载重装或更换手机导致金币和解锁记录丢失，仅当其曾绑定 Apple ID、Google 账号或邮箱时支持一键同步；未绑定游客若保留了充值订单号（GPA/Apple 订单回执），可联系客服核验后将资产人工迁移至新绑定账号。"
+  },
+  {
+    "doc_id": "sop_delete_account_gdpr",
+    "category": "海外合规",
+    "visibility": "PUBLIC",
+    "content": "【欧盟 GDPR 与加州 CCPA 账号注销规范】依据海外隐私法规与苹果审核要求，App 设置页必须提供自助注销入口。用户提交注销申请后进入 14 天冷静期，冷静期内重新登录可撤销；满 14 天后系统永久匿名化个人数据，剩余未消耗金币与会员权益自动作废且不可恢复，客服需在注销前明确二次提醒。"
+  },
+  {
+    "doc_id": "sop_pip_playback_troubleshoot",
+    "category": "客户端播放",
+    "visibility": "PUBLIC",
+    "content": "【画中画（PiP）播放异常排查指南】iOS 需系统版本 >= 15.0 且开启「设置-通用-画中画-自动开启画中画」；Android 需系统版本 >= 8.0 且在应用权限中允许「画中画」。若部分低端安卓机型切后台后出现黑屏或仅有声音，引导用户在 App 播放设置中关闭「硬件解码」切换软解即可恢复。"
+  },
+  {
+    "doc_id": "sop_subtitle_audio_issue",
+    "category": "内容与体验",
+    "visibility": "PUBLIC",
+    "content": "【海外多语种字幕错位与音画不同步处理】ShortDrama 支持英语、西班牙语、葡萄牙语、泰语及繁体中文字幕。若用户反馈某集字幕缺失、翻译生硬或时间轴偏移超过 1 秒，客服需记录剧集 ID（drama_id）、分集号（serial_number）及目标语种，提交内容运营团队在 12 小时内热更新 SRT/VTT 字幕文件。"
+  },
+  {
+    "doc_id": "sop_auto_unlock_toggle",
+    "category": "会员与消费",
+    "visibility": "PUBLIC",
+    "content": "【自动解锁下一集开关说明】播放器默认开启「自动消耗金币解锁下一集」以减少观剧中断。若用户投诉“不知情被自动扣币”，可引导其在播放页右上角菜单关闭「Auto-Unlock」，并说明金币消耗优先扣除即将过期的赠送金币（balance_bonus），再扣正价金币（balance_coin）。"
+  },
+  {
+    "doc_id": "sop_family_sharing_policy",
+    "category": "会员与订阅",
+    "visibility": "PUBLIC",
+    "content": "【苹果家庭共享与多设备登录限制】ShortDrama 订阅会员与金币余额仅绑定单一平台账号，不支持 Apple Family Sharing（家人共享）。同一账号最多允许在 3 台移动设备上同时登录，超出限制时最早登录的设备将被自动踢出下线。"
+  },
+  {
+    "doc_id": "sop_age_rating_content",
+    "category": "海外合规",
+    "visibility": "PUBLIC",
+    "content": "【分级审核与未成年人保护规范】App 在 App Store 与 Google Play 均定级为 12+（部分欧美狼人/悬疑题材为 16+）。严禁上线含裸露、极端暴力或未成年人不当情节的短剧；若遇家长反馈未成年人误充值，凭监护证明与商店订单号可优先走绿色通道提交 ADMIN 审核退款。"
+  },
+  {
+    "doc_id": "sop_web2app_deep_link",
+    "category": "用户增长",
+    "visibility": "PUBLIC",
+    "content": "【W2A（Web-to-App）网页落地页充值归因说明】通过 Facebook / TikTok 网页落地页（W2A）完成首充的用户，系统通过归因码（DeepLink / Deferred DeepLink）在下载打开 App 后自动发放对应金币与解锁剧集。若用户打开 App 未看到网页充值的金币，让其点击落地页邮件里的「Open in App」专属链接或用同邮箱登录即可同步。"
+  },
+  {
+    "doc_id": "sop_vip_renewal_reminder",
+    "category": "会员与订阅",
+    "visibility": "PUBLIC",
+    "content": "【连续包周/包月自动续费扣款规则】连续订阅会在当前周期到期前 24 小时由 Apple / Google / Stripe 自动发起下周期扣款。用户必须在到期前至少 24 小时在对应应用商店订阅管理页或网页个人中心关闭自动续费，否则下周期仍会正常扣款。"
+  },
+  {
+    "doc_id": "admin_channel_margin",
+    "category": "内部财务与渠道",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·渠道分成与底价红线】Apple Pay 与 Google Play 应用商店抽成固定为 30%，Stripe 网页直充通道综合费率仅 3.2%，PayPal 综合费率 4.4%。内部运营核心 KPI 要求北美区 W2A 网页直充占比不低于 35%，且单剧投放 7 日回收 ROI 低于 1.15 时必须立即停投止损。"
+  },
+  {
+    "doc_id": "admin_risk_threshold",
+    "category": "内部风控策略",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·反作弊风控阈值】同一设备指纹 24 小时内注册超过 3 个账号、同 IP 段 1 小时内批量领取签到币超过 20 次、或 7 天内苹果渠道恶意退款率（Chargeback Rate）超过 1.8% 时，风控引擎自动触发静默限流并拉入设备黑名单，禁止向普通用户透露具体触发阈值。"
+  },
+  {
+    "doc_id": "admin_stripe_radar_rules",
+    "category": "内部风控策略",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·Stripe Radar 拒付风控红线】Stripe 官方要求商户月度争议拒付率（Dispute Rate）严格控制在 0.75% 以下，一旦突破 0.9% 将面临高额罚金甚至冻结资金池。运营后台若监测到单日 Stripe 拒付率超过 0.5%，必须立即开启全量 3DS 强制验证并屏蔽高风险发卡行 BIN 段。"
+  },
+  {
+    "doc_id": "admin_copyright_cost_budget",
+    "category": "内部财务与渠道",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·海外自制剧与翻译剧成本预算】欧美本土自制短剧单部制作预算控制在 12 万至 18 万美元（含编剧、外籍演员及洛杉矶场地拍摄），回本周期目标 45 天；国内爆款译制剧（配音+字幕本地化）单部成本控制在 1.5 万美元以内，首周测试投放预算上限 8000 美元。"
+  },
+  {
+    "doc_id": "admin_ad_bid_strategy",
+    "category": "内部投放策略",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·Meta 与 TikTok 买量出价红线】北美区 iOS 端 Meta 买量单次付费成本（CPA）上限为 14 美元，Android 端 CPA 上限为 9.5 美元；新素材上线 48 小时内若点击率（CTR）低于 1.2% 或千次展示成本（CPM）高于 45 美元，投放投手需直接关停素材计划，避免空耗预算。"
+  },
+  {
+    "doc_id": "admin_whale_user_vip_service",
+    "category": "内部运营策略",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·大 R 鲸鱼用户分层与专属维护】历史累计充值超过 500 美元的用户在后台自动打标为 S 级鲸鱼客户（Whale User）。S 级客户发起退款工单或客诉时，工单队列自动置顶并要求 30 分钟内人工响应该账号，必要时 ADMIN 可特批赠送 500 内部补偿金币留存。"
+  },
+  {
+    "doc_id": "admin_cdn_cost_optimization",
+    "category": "内部技术架构",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·海外视频 CDN 带宽成本红线】短剧正片采用 HLS 分片 + H.265 编码分发，单集 1.5 分钟 720P 文件大小需压在 12MB 以内。北美与欧洲区优先走 CloudFront / Cloudflare R2 降低回源费，月度 CDN 成本占总流水比例红线为 6%，超标需立即排查热点剧盗链与恶意爬虫。"
+  },
+  {
+    "doc_id": "admin_incident_p0_sla",
+    "category": "内部技术架构",
+    "visibility": "ADMIN_ONLY",
+    "content": "【内部机密·生产 P0 故障应急 SLA】支付回调全量失败、核心剧集无法播放或大面积 500 报错定级为 P0 故障，值班研发必须 5 分钟内响应、15 分钟内定位止损（如切换备用支付网关或降级缓存）。事后 24 小时内必须在内网提交无指责复盘报告（Postmortem）并补齐监控告警。"
+  }
+]

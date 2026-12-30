@@ -1,0 +1,38 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/
+
+# Secrets & Environment
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Private notes & local caches (never commit)
+learning-notes/
+AGENTS.md
+.npm-cache/
+.pip-cache/
+*.log
+*.hprof
+
+# Java / Maven (backend)
+backend/target/
+*.class
+*.jar
+*.war
+
+# Node / React / Vite (frontend)
+frontend/node_modules/
+frontend/dist/
+
+# Python (reranker & eval)
+reranker/venv/
+reranker/model-cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
